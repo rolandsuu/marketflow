@@ -1,0 +1,150 @@
+version: "0.1.1"
+kind: app
+app:
+  name: Platform Content Generator
+  mode: workflow
+  icon: "\u270D\uFE0F"
+  icon_background: "#FF6B35"
+  description: Generate platform-specific social media copy for Douyin, Xiaohongshu, Kuaishou, and Meituan.
+workflow:
+  features:
+    file_upload:
+      enabled: false
+    opening_statement: ""
+    suggested_questions: []
+    suggested_questions_after_answer: false
+    show_retrieve_source: false
+    more_like_this: false
+    speech_to_text: false
+    text_to_speech:
+      enabled: false
+  environment_variables: []
+  conversation_variables: []
+  graph:
+    nodes:
+      - id: "1720000000001"
+        data:
+          desc: ""
+          selected: false
+          title: Start
+          type: start
+          variables:
+            - label: Platform
+              max_length: 48
+              options:
+                - Douyin
+                - Xiaohongshu
+                - Kuaishou
+                - Meituan
+              required: true
+              type: select
+              variable: platform
+            - label: Content Theme
+              max_length: 500
+              options: []
+              required: true
+              type: paragraph
+              variable: theme
+        height: 128
+        id: "1720000000001"
+        position:
+          x: 80
+          "y": 300
+        positionAbsolute:
+          x: 80
+          "y": 300
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 325
+      - id: "1720000000005"
+        data:
+          context:
+            enabled: false
+            variable_selector: []
+          desc: Generate content using Gemini
+          model:
+            completion_params:
+              frequency_penalty: 0
+              max_tokens: 4096
+              presence_penalty: 0
+              temperature: 0.8
+              top_p: 0.95
+            mode: chat
+            name: gemini-1.5-pro-latest
+            provider: google
+          prompt_template:
+            - role: system
+              text: |
+                You are a professional Chinese social media content creator. Generate 3 distinct, ready-to-publish post alternatives for the platform {{#1720000000001.platform#}} about the theme: {{#1720000000001.theme#}}.
+
+                Platform style guide:
+                - Douyin (抖音): Short-video captions, trendy, energetic, use popular hashtags, appeal to Gen Z.
+                - Xiaohongshu (小红书): Lifestyle note format, aesthetic, detailed, use emoji, appeal to young women.
+                - Kuaishou (快手): Short-video style, casual, authentic, community-driven, appeal to broad demographics.
+                - Meituan (美团): Review/commercial style, food and service focused, persuasive, use location tags.
+
+                Output ONLY a valid JSON array with 3 objects. Each object must have these keys:
+                - "title": catchy headline (string)
+                - "body": full post caption in Chinese (string)
+                - "hashtags": array of 5-8 relevant hashtags (array of strings)
+
+                Do NOT include any text outside the JSON array. Do NOT wrap in markdown code blocks. Output raw JSON only.
+          selected: false
+          title: Gemini LLM
+          type: llm
+          vision:
+            enabled: false
+        height: 118
+        id: "1720000000005"
+        position:
+          x: 460
+          "y": 300
+        positionAbsolute:
+          x: 460
+          "y": 300
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 325
+      - id: "1720000000011"
+        data:
+          desc: ""
+          outputs:
+            - value_selector:
+                - "1720000000005"
+                - text
+              variable: alternatives
+          selected: false
+          title: End
+          type: end
+        height: 100
+        id: "1720000000011"
+        position:
+          x: 840
+          "y": 300
+        positionAbsolute:
+          x: 840
+          "y": 300
+        selected: false
+        sourcePosition: right
+        targetPosition: left
+        type: custom
+        width: 325
+    edges:
+      - data:
+          sourceType: start
+          targetType: llm
+          source: "1720000000001"
+          sourceHandle: source
+          target: "1720000000005"
+          targetHandle: target
+      - data:
+          sourceType: llm
+          targetType: end
+          source: "1720000000005"
+          sourceHandle: source
+          target: "1720000000011"
+          targetHandle: target
